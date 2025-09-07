@@ -1,0 +1,69 @@
+# 昇腾310B硬件配置
+
+device:
+  device_id: 0  # 设备ID
+  device_type: "Ascend310B"  # 设备类型
+  
+# ACL配置
+acl:
+  log_level: 1  # 0:DEBUG, 1:INFO, 2:WARNING, 3:ERROR
+  dump_policy: 0  # dump策略
+  profiling_mode: 0  # 性能分析模式
+  
+# 内存配置
+memory:
+  workspace_size: 1024  # MB，工作空间大小
+  weight_size: 512      # MB，权重内存大小
+  feature_map_size: 256 # MB，特征图内存大小
+  
+# 推理配置
+inference:
+  batch_size: 1
+  precision: "fp16"  # fp16, fp32
+  dynamic_batch: false
+  dynamic_hw: false
+  
+# 性能优化
+optimization:
+  graph_optimization: true
+  operator_fusion: true
+  memory_reuse: true
+  pipeline_parallel: false
+  
+# 模型配置
+model:
+  detection_model:
+    path: "models/ssd_mobilenet_v2_coco.om"
+    input_format: "NCHW"
+    output_format: "ND"
+    
+  feature_model:
+    path: "models/deep_sort_feature_extractor.om"
+    input_format: "NCHW"
+    output_format: "ND"
+    
+# 数据流配置
+data_flow:
+  input_queue_size: 10
+  output_queue_size: 10
+  worker_threads: 2
+  
+# 监控配置
+monitoring:
+  enable_profiling: false
+  enable_dump: false
+  performance_stats: true
+  memory_stats: true
+  
+# 错误处理
+error_handling:
+  retry_count: 3
+  timeout_ms: 5000
+  fallback_cpu: false
+  
+# 调试配置
+debug:
+  enable_debug: false
+  debug_level: 0
+  save_intermediate: false
+  debug_output_path: "logs/debug/"

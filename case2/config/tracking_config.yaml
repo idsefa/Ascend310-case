@@ -1,0 +1,55 @@
+# DeepSORT多目标跟踪配置
+
+tracker:
+  name: "deepsort"
+  max_age: 30  # 目标最大消失帧数
+  min_hits: 3  # 目标确认所需的最小检测次数
+  iou_threshold: 0.3  # IoU匹配阈值
+  
+# 卡尔曼滤波器配置
+kalman_filter:
+  std_weight_position: 1.0/20
+  std_weight_velocity: 1.0/160
+  
+# 特征提取器配置
+feature_extractor:
+  model_path: "models/deep_sort_feature_extractor.om"
+  input_size: [128, 64]  # 特征提取网络输入尺寸
+  feature_dim: 512  # 特征向量维度
+  
+# 距离度量配置
+distance_metric:
+  metric: "cosine"  # cosine, euclidean
+  matching_threshold: 0.2
+  budget: 100  # 特征库大小
+  
+# 目标关联配置
+association:
+  cascade_depth: 4
+  confirmed_threshold: 0.7
+  tentative_threshold: 0.3
+  
+# 轨迹管理
+track_management:
+  max_tracks: 50  # 最大跟踪目标数
+  track_buffer: 30  # 轨迹缓存帧数
+  min_track_length: 10  # 最小轨迹长度
+  
+# 遮挡处理
+occlusion_handling:
+  enable: true
+  occlusion_threshold: 0.5
+  recovery_frames: 10
+  
+# 轨迹平滑
+track_smoothing:
+  enable: true
+  window_size: 5
+  alpha: 0.7  # 平滑系数
+  
+# 性能优化
+optimization:
+  use_appearance_feature: true
+  use_motion_prediction: true
+  parallel_processing: true
+  max_threads: 4

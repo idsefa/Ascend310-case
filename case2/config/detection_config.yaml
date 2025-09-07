@@ -1,0 +1,47 @@
+# SSD MobileNet目标检测配置
+
+model:
+  name: "ssd_mobilenet_v2"
+  input_size: [300, 300]  # 输入图像尺寸
+  num_classes: 80  # COCO数据集类别数
+  confidence_threshold: 0.5  # 置信度阈值
+  nms_threshold: 0.4  # 非极大值抑制阈值
+  model_path: "models/ssd_mobilenet_v2_coco.om"  # 昇腾模型文件路径
+
+# 目标类别配置（COCO数据集）
+target_classes:
+  - 0   # person
+  - 1   # bicycle
+  - 2   # car
+  - 3   # motorcycle
+  - 5   # bus
+  - 7   # truck
+  - 14  # bird
+  - 15  # cat
+  - 16  # dog
+
+# 检测区域配置
+detection_area:
+  enable: true
+  roi: [0, 0, 1920, 1080]  # [x, y, width, height]
+  
+# 预处理配置
+preprocessing:
+  normalize:
+    mean: [0.485, 0.456, 0.406]
+    std: [0.229, 0.224, 0.225]
+  resize_method: "bilinear"
+  
+# 后处理配置
+postprocessing:
+  max_detections: 100
+  score_threshold: 0.3
+  filter_small_objects: true
+  min_object_size: [20, 20]  # 最小目标尺寸
+  
+# 性能优化
+optimization:
+  batch_size: 1
+  use_fp16: true
+  dynamic_shape: false
+  memory_pool_size: 512  # MB

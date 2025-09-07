@@ -1,0 +1,44 @@
+{
+  "system": {
+    "log_level": 1,
+    "log_file": "logs/acl.log",
+    "dump_policy": 0,
+    "profiling_mode": 0,
+    "op_debug_level": 0
+  },
+  "device": {
+    "device_id": 0,
+    "device_type": "Ascend310B",
+    "memory_pool_size": "1GB",
+    "workspace_size": "256MB"
+  },
+  "model": {
+    "dynamic_batch_size": false,
+    "dynamic_image_size": false,
+    "dynamic_dims": false,
+    "precision_mode": "allow_fp32_to_fp16",
+    "op_select_implmode": "high_performance"
+  },
+  "runtime": {
+    "stream_num": 1,
+    "callback_num": 1,
+    "context_num": 1
+  },
+  "performance": {
+    "enable_profiling": false,
+    "profiling_options": {
+      "training_trace": false,
+      "task_trace": false,
+      "aicpu_trace": false,
+      "fp_point": false,
+      "bp_point": false,
+      "ai_core_metrics": false
+    }
+  },
+  "debug": {
+    "dump_mode": 0,
+    "dump_path": "debug/dump",
+    "dump_debug_mode": "all",
+    "enable_exception": true
+  }
+}

@@ -1,0 +1,275 @@
+# 昇腾310B实时目标跟踪系统 - 默认配置文件
+# Ascend 310B Real-time Object Tracking System - Default Configuration
+
+# 系统基础配置
+system:
+  name: "Ascend310B Object Tracking System"
+  version: "1.0.0"
+  log_level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  log_file: "logs/system.log"
+  max_log_size: "100MB"
+  log_backup_count: 5
+  
+# 昇腾硬件配置
+ascend:
+  device_id: 0
+  model_path: "models/ssd_mobilenet.om"
+  acl_config_path: "config/acl.json"
+  
+  # ACL配置
+  acl:
+    log_level: 1  # 0:DEBUG, 1:INFO, 2:WARNING, 3:ERROR
+    dump_policy: 0  # 0:不dump, 1:dump输入, 2:dump输出, 3:dump全部
+    profiling_mode: 0  # 0:关闭, 1:开启
+    
+  # 内存配置
+  memory:
+    workspace_size: "256MB"
+    weight_size: "128MB"
+    
+  # 性能配置
+  performance:
+    batch_size: 1
+    precision_mode: "allow_fp32_to_fp16"  # force_fp16, allow_fp32_to_fp16, must_keep_origin_dtype
+    op_select_implmode: "high_performance"  # high_performance, high_precision
+    
+# 目标检测配置
+detection:
+  model_name: "ssd_mobilenet_v2"
+  input_size: [300, 300]  # [width, height]
+  confidence_threshold: 0.5
+  nms_threshold: 0.4
+  max_detections: 100
+  
+  # 类别配置
+  classes:
+    - "person"
+    - "bicycle"
+    - "car"
+    - "motorcycle"
+    - "airplane"
+    - "bus"
+    - "train"
+    - "truck"
+    - "boat"
+    - "traffic light"
+    - "fire hydrant"
+    - "stop sign"
+    - "parking meter"
+    - "bench"
+    - "bird"
+    - "cat"
+    - "dog"
+    - "horse"
+    - "sheep"
+    - "cow"
+    
+  # 预处理配置
+  preprocessing:
+    mean: [127.5, 127.5, 127.5]
+    std: [127.5, 127.5, 127.5]
+    bgr_to_rgb: true
+    normalize: true
+    
+# 多目标跟踪配置
+tracking:
+  algorithm: "deepsort"  # deepsort, sort, bytetrack
+  
+  # DeepSORT配置
+  deepsort:
+    max_age: 30  # 最大丢失帧数
+    n_init: 3    # 确认轨迹所需的连续检测数
+    max_iou_distance: 0.7  # IOU距离阈值
+    max_cosine_distance: 0.2  # 余弦距离阈值
+    nn_budget: 100  # 特征向量预算
+    
+    # 特征提取器配置
+    feature_extractor:
+      model_path: "models/reid_model.om"
+      input_size: [128, 64]  # [width, height]
+      batch_size: 32
+      
+  # 卡尔曼滤波器配置
+  kalman_filter:
+    std_weight_position: 1.0/20
+    std_weight_velocity: 1.0/160
+    
+# 视频处理配置
+video:
+  # 输入配置
+  input:
+    source_type: "camera"  # camera, video, rtsp, image_sequence
+    source: 0  # 摄像头ID、视频文件路径或RTSP地址
+    fps: 30
+    resolution: [1280, 720]  # [width, height]
+    buffer_size: 5
+    
+  # 输出配置
+  output:
+    save_video: false
+    output_path: "output/result.mp4"
+    codec: "mp4v"
+    fps: 30
+    
+  # 处理配置
+  processing:
+    resize_input: true
+    target_size: [640, 480]  # [width, height]
+    maintain_aspect_ratio: true
+    skip_frames: 0  # 跳帧数，0表示不跳帧
+    
+# 可视化配置
+visualization:
+  # 显示配置
+  display:
+    show_window: true
+    window_name: "Ascend310B Object Tracking"
+    window_size: [1280, 720]  # [width, height]
+    
+  # 绘制配置
+  drawing:
+    show_detections: true
+    show_tracks: true
+    show_trajectories: true
+    show_fps: true
+    show_info: true
+    
+    # 颜色配置
+    colors:
+      detection_box: [0, 255, 0]  # 绿色
+      track_box: [255, 0, 0]      # 蓝色
+      trajectory: [0, 0, 255]     # 红色
+      text: [255, 255, 255]       # 白色
+      
+    # 线条配置
+    line_thickness: 2
+    font_scale: 0.6
+    font_thickness: 2
+    
+    # 轨迹配置
+    trajectory_length: 30
+    trajectory_thickness: 2
+    
+  # GUI配置
+  gui:
+    enable: false
+    title: "昇腾310B目标跟踪系统"
+    size: [1200, 800]
+    
+  # Web界面配置
+  web:
+    enable: false
+    host: "0.0.0.0"
+    port: 5000
+    debug: false
+    
+# 性能监控配置
+performance:
+  enable: true
+  
+  # 监控指标
+  metrics:
+    fps: true
+    processing_time: true
+    memory_usage: true
+    cpu_usage: true
+    gpu_usage: true
+    
+  # 统计配置
+  statistics:
+    window_size: 100  # 统计窗口大小
+    update_interval: 1.0  # 更新间隔(秒)
+    
+  # 报告配置
+  reporting:
+    enable: true
+    interval: 60  # 报告间隔(秒)
+    save_to_file: true
+    file_path: "logs/performance.log"
+    
+# 数据存储配置
+storage:
+  # 结果存储
+  results:
+    save_detections: false
+    save_tracks: false
+    output_format: "json"  # json, csv, xml
+    output_path: "output/results"
+    
+  # 图像存储
+  images:
+    save_frames: false
+    save_interval: 30  # 保存间隔(帧)
+    output_path: "output/frames"
+    format: "jpg"
+    quality: 90
+    
+# 优化配置
+optimization:
+  # 多线程配置
+  threading:
+    enable: true
+    detection_threads: 1
+    tracking_threads: 1
+    visualization_threads: 1
+    
+  # 缓存配置
+  cache:
+    enable: true
+    max_size: "512MB"
+    
+  # 内存优化
+  memory:
+    enable_memory_pool: true
+    pool_size: "1GB"
+    garbage_collection_interval: 100  # 帧数
+    
+# 调试配置
+debug:
+  enable: false
+  
+  # 调试输出
+  output:
+    save_debug_images: false
+    debug_image_path: "debug/images"
+    save_intermediate_results: false
+    
+  # 性能分析
+  profiling:
+    enable: false
+    output_path: "debug/profiling"
+    
+  # 详细日志
+  verbose_logging:
+    detection: false
+    tracking: false
+    performance: false
+    
+# 实验配置
+experimental:
+  # 新特性开关
+  features:
+    adaptive_threshold: false
+    multi_scale_detection: false
+    temporal_consistency: false
+    
+  # 算法参数
+  algorithms:
+    detection_fusion: false
+    tracking_fusion: false
+    
+# 部署配置
+deployment:
+  mode: "development"  # development, production, testing
+  
+  # 生产环境配置
+  production:
+    max_concurrent_streams: 4
+    resource_monitoring: true
+    auto_restart: true
+    
+  # 测试环境配置
+  testing:
+    benchmark_mode: false
+    synthetic_data: false
+    performance_testing: false
