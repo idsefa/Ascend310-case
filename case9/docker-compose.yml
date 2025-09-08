@@ -1,0 +1,325 @@
+# 昇腾310B智能聊天机器人 Docker Compose配置
+# 支持多容器部署、服务编排和环境管理
+
+version: '3.8'
+
+services:
+  # 主聊天机器人应用
+  chatbot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - BUILD_ENV=${BUILD_ENV:-production}
+    image: ascend310b-chatbot:latest
+    container_name: chatbot-app
+    restart: unless-stopped
+    
+    # 环境变量
+    environment:
+      - CHATBOT_ENV=${CHATBOT_ENV:-production}
+      - CHATBOT_HOST=0.0.0.0
+      - CHATBOT_PORT=8000
+      - CHATBOT_WORKERS=${CHATBOT_WORKERS:-1}
+      - CHATBOT_LOG_LEVEL=${CHATBOT_LOG_LEVEL:-INFO}
+      - DEBUG=${DEBUG:-false}
+      - TZ=Asia/Shanghai
+      
+      # 数据库配置（如果使用）
+      - DATABASE_URL=${DATABASE_URL:-sqlite:///app/data/chatbot.db}
+      
+      # Redis配置（如果使用）
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+      
+      # 模型配置
+      - MODEL_PATH=${MODEL_PATH:-/app/models}
+      - DOWNLOAD_MODELS=${DOWNLOAD_MODELS:-false}
+      - MODEL_URL=${MODEL_URL:-}
+      
+      # 昇腾设备配置
+      - ASCEND_DEVICE_ID=${ASCEND_DEVICE_ID:-0}
+      - ASCEND_RUNTIME_PATH=${ASCEND_RUNTIME_PATH:-/usr/local/Ascend}
+    
+    # 端口映射
+    ports:
+      - "${CHATBOT_PORT:-8000}:8000"
+      - "${NGINX_PORT:-80}:80"
+    
+    # 卷挂载
+    volumes:
+      - ./logs:/app/logs
+      - ./models:/app/models
+      - ./data:/app/data
+      - ./config:/app/config:ro
+      - ./backup:/app/backup
+      # 昇腾运行时（如果在宿主机上）
+      - /usr/local/Ascend:/usr/local/Ascend:ro
+      - /var/log/npu:/var/log/npu
+    
+    # 设备映射（昇腾NPU）
+    devices:
+      - /dev/davinci0:/dev/davinci0
+      - /dev/davinci_manager:/dev/davinci_manager
+      - /dev/devmm_svm:/dev/devmm_svm
+      - /dev/hisi_hdc:/dev/hisi_hdc
+    
+    # 网络配置
+    networks:
+      - chatbot-network
+    
+    # 健康检查
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    
+    # 资源限制
+    deploy:
+      resources:
+        limits:
+          cpus: '${CPU_LIMIT:-2.0}'
+          memory: ${MEMORY_LIMIT:-4G}
+        reservations:
+          cpus: '${CPU_RESERVATION:-1.0}'
+          memory: ${MEMORY_RESERVATION:-2G}
+    
+    # 依赖服务
+    depends_on:
+      redis:
+        condition: service_healthy
+      # postgres:
+      #   condition: service_healthy
+    
+    # 日志配置
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "5"
+        labels: "service=chatbot"
+
+  # Redis缓存服务
+  redis:
+    image: redis:7-alpine
+    container_name: chatbot-redis
+    restart: unless-stopped
+    
+    # 命令配置
+    command: >
+      redis-server
+      --appendonly yes
+      --appendfsync everysec
+      --maxmemory ${REDIS_MAXMEMORY:-512mb}
+      --maxmemory-policy allkeys-lru
+      --tcp-keepalive 60
+      --timeout 300
+    
+    # 端口映射（仅内部访问）
+    expose:
+      - "6379"
+    
+    # 卷挂载
+    volumes:
+      - redis-data:/data
+      - ./config/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    
+    # 网络配置
+    networks:
+      - chatbot-network
+    
+    # 健康检查
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    
+    # 资源限制
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 1G
+        reservations:
+          cpus: '0.1'
+          memory: 256M
+    
+    # 日志配置
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
+        labels: "service=redis"
+
+  # PostgreSQL数据库（可选）
+  # postgres:
+  #   image: postgres:15-alpine
+  #   container_name: chatbot-postgres
+  #   restart: unless-stopped
+  #   
+  #   environment:
+  #     - POSTGRES_DB=${POSTGRES_DB:-chatbot}
+  #     - POSTGRES_USER=${POSTGRES_USER:-chatbot}
+  #     - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-chatbot123}
+  #     - POSTGRES_INITDB_ARGS=--encoding=UTF-8 --lc-collate=C --lc-ctype=C
+  #   
+  #   ports:
+  #     - "${POSTGRES_PORT:-5432}:5432"
+  #   
+  #   volumes:
+  #     - postgres-data:/var/lib/postgresql/data
+  #     - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+  #   
+  #   networks:
+  #     - chatbot-network
+  #   
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-chatbot}"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 3
+  #     start_period: 30s
+  #   
+  #   deploy:
+  #     resources:
+  #       limits:
+  #         cpus: '1.0'
+  #         memory: 2G
+  #       reservations:
+  #         cpus: '0.5'
+  #         memory: 512M
+
+  # Nginx负载均衡器（可选，用于多实例部署）
+  # nginx:
+  #   image: nginx:alpine
+  #   container_name: chatbot-nginx
+  #   restart: unless-stopped
+  #   
+  #   ports:
+  #     - "${NGINX_HTTP_PORT:-80}:80"
+  #     - "${NGINX_HTTPS_PORT:-443}:443"
+  #   
+  #   volumes:
+  #     - ./docker/nginx-lb.conf:/etc/nginx/nginx.conf:ro
+  #     - ./web/static:/usr/share/nginx/html/static:ro
+  #     - ./ssl:/etc/nginx/ssl:ro
+  #   
+  #   networks:
+  #     - chatbot-network
+  #   
+  #   depends_on:
+  #     - chatbot
+  #   
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost/health"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+
+  # Prometheus监控（可选）
+  # prometheus:
+  #   image: prom/prometheus:latest
+  #   container_name: chatbot-prometheus
+  #   restart: unless-stopped
+  #   
+  #   ports:
+  #     - "${PROMETHEUS_PORT:-9090}:9090"
+  #   
+  #   volumes:
+  #     - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+  #     - prometheus-data:/prometheus
+  #   
+  #   command:
+  #     - '--config.file=/etc/prometheus/prometheus.yml'
+  #     - '--storage.tsdb.path=/prometheus'
+  #     - '--web.console.libraries=/etc/prometheus/console_libraries'
+  #     - '--web.console.templates=/etc/prometheus/consoles'
+  #     - '--storage.tsdb.retention.time=200h'
+  #     - '--web.enable-lifecycle'
+  #   
+  #   networks:
+  #     - chatbot-network
+
+  # Grafana仪表板（可选）
+  # grafana:
+  #   image: grafana/grafana:latest
+  #   container_name: chatbot-grafana
+  #   restart: unless-stopped
+  #   
+  #   ports:
+  #     - "${GRAFANA_PORT:-3000}:3000"
+  #   
+  #   environment:
+  #     - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin123}
+  #     - GF_USERS_ALLOW_SIGN_UP=false
+  #   
+  #   volumes:
+  #     - grafana-data:/var/lib/grafana
+  #     - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+  #     - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+  #   
+  #   networks:
+  #     - chatbot-network
+  #   
+  #   depends_on:
+  #     - prometheus
+
+# 网络配置
+networks:
+  chatbot-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+    driver_opts:
+      com.docker.network.bridge.name: chatbot-br0
+
+# 卷配置
+volumes:
+  redis-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./data/redis
+  
+  # postgres-data:
+  #   driver: local
+  #   driver_opts:
+  #     type: none
+  #     o: bind
+  #     device: ./data/postgres
+  
+  # prometheus-data:
+  #   driver: local
+  #   driver_opts:
+  #     type: none
+  #     o: bind
+  #     device: ./data/prometheus
+  
+  # grafana-data:
+  #   driver: local
+  #   driver_opts:
+  #     type: none
+  #     o: bind
+  #     device: ./data/grafana
+
+# 扩展配置
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "100m"
+    max-file: "5"
+
+x-restart-policy: &default-restart-policy
+  restart: unless-stopped
+
+x-healthcheck-defaults: &default-healthcheck
+  interval: 30s
+  timeout: 10s
+  retries: 3
+  start_period: 60s

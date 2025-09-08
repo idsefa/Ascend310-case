@@ -1,0 +1,176 @@
+# 昇腾310B手势识别系统配置文件
+# Ascend 310B Gesture Recognition System Configuration
+
+# 摄像头配置
+camera:
+  device_id: 0
+  width: 640
+  height: 480
+  fps: 30
+  buffer_size: 10
+  auto_exposure: true
+  brightness: 0.5
+  contrast: 0.5
+  saturation: 0.5
+
+# 模型配置
+model:
+  # 模型文件路径
+  model_path: "models/gesture_model.pth"
+  onnx_path: "models/gesture_model.onnx"
+  
+  # 模型参数
+  input_size: [224, 224]
+  sequence_length: 16
+  num_classes: 20
+  confidence_threshold: 0.7
+  
+  # 网络架构
+  spatial_features: 512
+  temporal_features: 256
+  hidden_size: 128
+  num_layers: 2
+  dropout: 0.3
+
+# 推理配置
+inference:
+  # 昇腾设备配置
+  device_id: 0
+  batch_size: 1
+  precision: "fp16"
+  
+  # 性能优化
+  enable_dynamic_batch: false
+  max_batch_size: 4
+  optimization_level: 3
+  
+  # 预处理
+  normalize_mean: [0.485, 0.456, 0.406]
+  normalize_std: [0.229, 0.224, 0.225]
+  
+  # 后处理
+  nms_threshold: 0.5
+  max_detections: 10
+
+# 控制配置
+control:
+  # 手势映射
+  gesture_mapping:
+    "thumbs_up": "volume_up"
+    "thumbs_down": "volume_down"
+    "peace": "play_pause"
+    "fist": "stop"
+    "open_palm": "next_track"
+    "point_left": "previous_track"
+    "point_right": "next_track"
+    "swipe_left": "previous_page"
+    "swipe_right": "next_page"
+    "zoom_in": "zoom_in"
+    "zoom_out": "zoom_out"
+  
+  # 执行参数
+  command_delay: 0.5
+  repeat_threshold: 3
+  sensitivity: 0.8
+  
+  # 系统控制
+  enable_system_control: true
+  enable_media_control: true
+  enable_navigation_control: true
+
+# 日志配置
+logging:
+  level: "INFO"
+  format: "structured"
+  
+  # 文件日志
+  file_logging: true
+  log_dir: "logs"
+  max_file_size: "10MB"
+  backup_count: 5
+  
+  # 控制台日志
+  console_logging: true
+  console_level: "INFO"
+  
+  # 性能日志
+  performance_logging: true
+  metrics_interval: 10
+  
+  # 日志类别
+  categories:
+    - "system"
+    - "inference"
+    - "control"
+    - "performance"
+
+# 性能配置
+performance:
+  # 监控参数
+  enable_monitoring: true
+  fps_target: 30
+  latency_target: 50  # ms
+  
+  # 资源限制
+  max_cpu_usage: 80  # %
+  max_memory_usage: 2048  # MB
+  max_gpu_usage: 90  # %
+  
+  # 优化选项
+  enable_threading: true
+  num_threads: 4
+  enable_gpu_acceleration: true
+  
+  # 缓存配置
+  frame_cache_size: 30
+  result_cache_size: 100
+
+# UI配置
+ui:
+  # 显示设置
+  show_fps: true
+  show_confidence: true
+  show_gesture_name: true
+  show_bounding_box: true
+  
+  # 颜色配置
+  colors:
+    bbox_color: [0, 255, 0]
+    text_color: [255, 255, 255]
+    background_color: [0, 0, 0]
+    confidence_color: [255, 255, 0]
+  
+  # 字体设置
+  font_scale: 0.7
+  font_thickness: 2
+  
+  # 窗口设置
+  window_name: "Gesture Recognition"
+  window_size: [800, 600]
+  fullscreen: false
+
+# 系统配置
+system:
+  # 运行模式
+  mode: "realtime"  # realtime, batch, demo
+  debug: false
+  verbose: false
+  
+  # 数据路径
+  data_dir: "data"
+  model_dir: "models"
+  output_dir: "output"
+  temp_dir: "temp"
+  
+  # 安全设置
+  enable_safety_check: true
+  max_execution_time: 30  # seconds
+  
+  # 更新设置
+  auto_update: false
+  check_interval: 3600  # seconds
+  
+  # 版本信息
+  version: "1.0.0"
+  build_date: "2024-01-15"
+  author: "Ascend AI Team"

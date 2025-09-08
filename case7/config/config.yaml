@@ -1,0 +1,120 @@
+# 智能照片管理系统配置文件
+
+# 应用基础配置
+app:
+  name: "智能照片管理系统"
+  version: "1.0.0"
+  debug: true
+  host: "0.0.0.0"
+  port: 5000
+  secret_key: "your-secret-key-here"
+
+# 数据库配置
+database:
+  type: "postgresql"
+  host: "localhost"
+  port: 5432
+  name: "photo_management"
+  username: "postgres"
+  password: "password"
+  pool_size: 10
+  max_overflow: 20
+
+# Redis缓存配置
+redis:
+  host: "localhost"
+  port: 6379
+  db: 0
+  password: null
+  decode_responses: true
+
+# 昇腾310B配置
+ascend:
+  device_id: 0
+  model_path: "./ai_models/"
+  precision_mode: "allow_fp32_to_fp16"
+  op_select_implmode: "high_performance"
+  optypelist_for_implmode: "Gelu"
+
+# AI模型配置
+ai_models:
+  face_recognition:
+    model_name: "facenet"
+    model_path: "./ai_models/face_recognition/"
+    threshold: 0.6
+    max_faces: 50
+  
+  object_detection:
+    model_name: "yolov5"
+    model_path: "./ai_models/object_detection/"
+    confidence: 0.5
+    iou_threshold: 0.45
+    max_objects: 100
+  
+  scene_classification:
+    model_name: "resnet50"
+    model_path: "./ai_models/scene_classification/"
+    top_k: 5
+
+# 图像处理配置
+image_processing:
+  supported_formats: ["jpg", "jpeg", "png", "bmp", "tiff"]
+  max_file_size: 50  # MB
+  thumbnail_size: [256, 256]
+  feature_extraction:
+    resize_to: [224, 224]
+    normalize: true
+
+# 存储配置
+storage:
+  photos_path: "./data/photos/"
+  thumbnails_path: "./data/thumbnails/"
+  features_path: "./data/features/"
+  models_path: "./data/models/"
+  max_storage_gb: 1000
+
+# 搜索配置
+search:
+  similarity_threshold: 0.8
+  max_results: 100
+  enable_fuzzy_search: true
+  index_batch_size: 1000
+
+# 日志配置
+logging:
+  level: "INFO"
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level} | {name}:{function}:{line} - {message}"
+  rotation: "1 day"
+  retention: "30 days"
+  log_file: "./logs/app.log"
+
+# 安全配置
+security:
+  jwt_secret_key: "jwt-secret-key"
+  jwt_access_token_expires: 3600  # 1小时
+  jwt_refresh_token_expires: 2592000  # 30天
+  max_login_attempts: 5
+  lockout_duration: 300  # 5分钟
+
+# 性能配置
+performance:
+  batch_size: 32
+  num_workers: 4
+  enable_gpu: true
+  memory_limit_gb: 8
+  cache_size: 1000
+
+# 推荐系统配置
+recommendation:
+  enable: true
+  algorithm: "collaborative_filtering"
+  min_photos_for_recommendation: 10
+  max_recommendations: 20
+
+# 自动相册配置
+auto_album:
+  enable: true
+  min_photos_per_album: 5
+  similarity_threshold: 0.7
+  time_clustering_hours: 24
+  location_clustering_meters: 1000

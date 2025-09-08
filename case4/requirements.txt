@@ -1,0 +1,61 @@
+# 深度学习框架
+torch>=1.12.0
+torchvision>=0.13.0
+mindspore>=1.8.0
+
+# 图像处理
+opencv-python>=4.6.0
+Pillow>=9.0.0
+scikit-image>=0.19.0
+
+# 数据处理
+numpy>=1.21.0
+pandas>=1.4.0
+scipy>=1.8.0
+
+# 机器学习
+scikit-learn>=1.1.0
+
+# 可视化
+matplotlib>=3.5.0
+seaborn>=0.11.0
+plotly>=5.0.0
+
+# 昇腾相关
+# acl  # 昇腾计算语言运行时
+# te   # 张量引擎
+
+# 工具库
+tqdm>=4.64.0
+PyYAML>=6.0
+loguru>=0.6.0
+click>=8.0.0
+
+# 图像增强
+albumentations>=1.2.0
+imgaug>=0.4.0
+
+# 模型优化
+onnx>=1.12.0
+onnxruntime>=1.12.0
+
+# 数据库
+sqlite3
+
+# 网络服务
+flask>=2.0.0
+fastapi>=0.78.0
+uvicorn>=0.18.0
+
+# 配置管理
+hydra-core>=1.2.0
+omegaconf>=2.2.0
+
+# 测试
+pytest>=7.0.0
+pytest-cov>=3.0.0
+
+# 代码质量
+black>=22.0.0
+flake8>=4.0.0
+isort>=5.10.0

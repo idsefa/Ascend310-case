@@ -1,0 +1,127 @@
+# 昇腾310B智能聊天机器人配置文件
+
+# 系统配置
+system:
+  device: "npu"  # 使用昇腾NPU
+  device_id: 0
+  log_level: "INFO"
+  max_workers: 4
+  
+# 模型配置
+model:
+  # 大语言模型配置
+  llm:
+    model_path: "./models/chatglm2-6b"  # 模型文件路径
+    model_type: "chatglm2"  # 模型类型
+    max_length: 2048  # 最大序列长度
+    temperature: 0.7  # 生成温度
+    top_p: 0.9  # nucleus采样参数
+    top_k: 50  # top-k采样参数
+    repetition_penalty: 1.1  # 重复惩罚
+    
+  # 模型优化配置
+  optimization:
+    precision: "fp16"  # 精度模式：fp16/int8
+    batch_size: 1  # 批处理大小
+    max_batch_size: 4  # 最大批处理大小
+    enable_kv_cache: true  # 启用KV缓存
+    enable_dynamic_shape: true  # 启用动态shape
+    
+# 语音识别配置
+asr:
+  enabled: true
+  engine: "whisper"  # 语音识别引擎
+  model_path: "./models/whisper-small"
+  language: "zh"  # 识别语言
+  sample_rate: 16000  # 采样率
+  chunk_duration: 5  # 音频块时长(秒)
+  silence_threshold: 0.01  # 静音阈值
+  
+# 语音合成配置
+tts:
+  enabled: true
+  engine: "espnet"  # 语音合成引擎
+  model_path: "./models/espnet_tts"
+  voice: "zh_female_1"  # 音色选择
+  speed: 1.0  # 语速
+  pitch: 1.0  # 音调
+  volume: 0.8  # 音量
+  
+# 对话管理配置
+dialogue:
+  max_history: 10  # 最大对话历史轮数
+  context_window: 4096  # 上下文窗口大小
+  enable_memory: true  # 启用对话记忆
+  memory_decay: 0.9  # 记忆衰减因子
+  
+# 自然语言处理配置
+nlp:
+  # 文本预处理
+  preprocessing:
+    remove_special_chars: true
+    normalize_whitespace: true
+    max_input_length: 512
+    
+  # 意图识别
+  intent_recognition:
+    enabled: true
+    confidence_threshold: 0.7
+    
+  # 实体识别
+  entity_recognition:
+    enabled: true
+    entity_types: ["PERSON", "ORG", "LOC", "TIME"]
+    
+# Web服务配置
+web:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins: ["*"]
+  static_files: "./web/static"
+  templates: "./web/templates"
+  
+# API配置
+api:
+  prefix: "/api/v1"
+  rate_limit: 100  # 每分钟请求限制
+  timeout: 30  # 请求超时时间(秒)
+  
+# 性能监控配置
+monitoring:
+  enabled: true
+  metrics_interval: 10  # 指标收集间隔(秒)
+  log_performance: true
+  memory_threshold: 0.8  # 内存使用阈值
+  
+# 安全配置
+security:
+  enable_auth: false  # 是否启用认证
+  api_key: "your_api_key_here"
+  max_request_size: 10485760  # 最大请求大小(10MB)
+  
+# 缓存配置
+cache:
+  enabled: true
+  type: "memory"  # 缓存类型：memory/redis
+  ttl: 3600  # 缓存过期时间(秒)
+  max_size: 1000  # 最大缓存条目数
+  
+# 日志配置
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "./logs/chatbot.log"
+  max_size: "100MB"
+  backup_count: 5
+  
+# 数据库配置(可选)
+database:
+  enabled: false
+  type: "sqlite"
+  url: "sqlite:///./data/chatbot.db"
+  
+# 实验性功能
+experimental:
+  enable_multimodal: false  # 多模态功能
+  enable_rag: false  # 检索增强生成
+  enable_function_calling: false  # 函数调用
