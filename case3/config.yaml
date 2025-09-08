@@ -1,0 +1,123 @@
+# 昇腾310B手势识别音乐系统配置文件
+
+# 系统基础配置
+system:
+  name: "昇腾310B隔空弹琴系统"
+  version: "1.0.0"
+  debug: true
+  log_level: "INFO"
+  log_file: "logs/system.log"
+
+# 昇腾310B AI推理配置
+ascend:
+  device_id: 0
+  model_path: "models/gesture_recognition.om"
+  input_format: "NCHW"
+  input_shape: [1, 3, 224, 224]
+  output_size: 10
+  batch_size: 1
+  precision: "FP16"
+
+# 视频捕获配置
+video:
+  camera_id: 0
+  width: 640
+  height: 480
+  fps: 30
+  buffer_size: 1
+  flip_horizontal: true
+  roi:
+    x: 100
+    y: 100
+    width: 440
+    height: 280
+
+# 手势识别配置
+gesture:
+  confidence_threshold: 0.7
+  smoothing_factor: 0.3
+  gesture_classes:
+    - "rest"          # 休止
+    - "do"            # 1度 - C
+    - "re"            # 2度 - D
+    - "mi"            # 3度 - E
+    - "fa"            # 4度 - F
+    - "sol"           # 5度 - G
+    - "la"            # 6度 - A
+    - "si"            # 7度 - B
+    - "do_high"       # 高8度 - C
+    - "chord"         # 和弦
+
+# 音频配置
+audio:
+  sample_rate: 44100
+  channels: 2
+  buffer_size: 1024
+  output_device: null  # null表示使用默认设备
+  volume: 0.8
+  
+  # 音符映射
+  note_mapping:
+    rest: null
+    do: "C4"
+    re: "D4"
+    mi: "E4"
+    fa: "F4"
+    sol: "G4"
+    la: "A4"
+    si: "B4"
+    do_high: "C5"
+    chord: ["C4", "E4", "G4"]
+  
+  # 音效参数
+  effects:
+    attack: 0.1    # 起音时间(秒)
+    decay: 0.2     # 衰减时间(秒)
+    sustain: 0.7   # 持续音量比例
+    release: 0.5   # 释放时间(秒)
+    reverb: 0.3    # 混响强度
+
+# 用户界面配置
+ui:
+  window_title: "昇腾310B隔空弹琴"
+  window_size: [1200, 800]
+  theme: "dark"
+  show_fps: true
+  show_confidence: true
+  show_gesture_history: true
+  history_length: 10
+  
+  # 颜色配置
+  colors:
+    background: "#2b2b2b"
+    text: "#ffffff"
+    accent: "#4CAF50"
+    warning: "#FF9800"
+    error: "#F44336"
+    gesture_box: "#00BCD4"
+
+# 性能配置
+performance:
+  max_fps: 30
+  inference_threads: 2
+  audio_threads: 1
+  ui_update_interval: 33  # 毫秒
+  gesture_debounce: 200   # 毫秒
+  
+# 数据记录配置
+recording:
+  enable: false
+  save_video: false
+  save_audio: false
+  save_gestures: true
+  output_dir: "recordings"
+  max_duration: 300  # 秒
+
+# 模型训练配置（可选）
+training:
+  dataset_path: "data/gestures"
+  model_save_path: "models/"
+  epochs: 100
+  batch_size: 32
+  learning_rate: 0.001
+  validation_split: 0.2
