@@ -1,7 +1,7 @@
-opencv-python
 numpy
-pandas
-onnx
+opencv-python
+scikit-learn
+mtcnn
 onnxruntime
-pyacl
-insightface
+Pillow
+tensorflow
